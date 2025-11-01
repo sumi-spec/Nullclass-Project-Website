@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Car Marketplace Demo</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        section { margin-bottom: 40px; border: 1px solid #ccc; padding: 20px; }
+        input, select, button { margin: 5px; padding: 8px; }
+        #results { margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <h1>Car Marketplace Demo</h1>
+    <p>This demo combines all requested features. Interact with each section below.</p>
+
+    <!-- Task 1: Maintenance Cost Estimator -->
+    <section id="maintenance">
+        <h2>Task 1: Maintenance Cost Estimator</h2>
+        <label>Car Age (years):</label><input type="number" id="carAge" value="6"><br>
+        <label>Kilometers Driven:</label><input type="number" id="kmDriven" value="85000"><br>
+        <label>Brand:</label><select id="brand">
+            <option value="Toyota">Toyota</option>
+            <option value="Honda">Honda</option>
+            <option value="Ford">Ford</option>
+        </select><br>
+        <button onclick="estimateMaintenance()">Estimate</button>
+        <div id="maintenanceResult"></div>
+    </section>
+
+    <!-- Task 2: Push Notifications -->
+    <section id="notifications">
+        <h2>Task 2: Push Notifications</h2>
+        <p>Simulated notifications (in real app, use Firebase).</p>
+        <button onclick="simulateNotification('Appointment confirmed!')">Simulate Appointment Confirmation</button>
+        <button onclick="simulateNotification('Price drop on your bid!')">Simulate Price Drop</button>
+        <p>Preferences: <input type="checkbox" id="enableNotifs" checked> Enable Notifications</p>
+    </section>
+
+    <!-- Task 3: Pricing Engine -->
+    <section id="pricing">
+        <h2>Task 3: Pricing Engine</h2>
+        <label>Base Price:</label><input type="number" id="basePrice" value="20000"><br>
+        <label>Region:</label><select id="region">
+            <option value="metro">Metro Area</option>
+            <option value="hilly">Hilly Region</option>
+        </select><br>
+        <label>Season:</label><select id="season">
+            <option value="normal">Normal</option>
+            <option value="monsoon">Monsoon</option>
+        </select><br>
+        <label>Car Type:</label><select id="carType">
+            <option value="hatchback">Hatchback</option>
+            <option value="suv">SUV</option>
+        </select><br>
+        <button onclick="calculatePrice()">Calculate Recommended Price</button>
+        <div id="pricingResult"></div>
+    </section>
+
+    <!-- Task 4: Search Functionality -->
+    <section id="search">
+        <h2>Task 4: Enhanced Search</h2>
+        <input type="text" id="searchQuery" placeholder="Search cars (e.g., Toyota Corolla)" oninput="autoSuggest()"><br>
+        <div id="suggestions"></div>
+        <label>Fuel Type:</label><select id="fuelFilter"><option value="">All</option><option value="petrol">Petrol</option><option value="diesel">Diesel</option></select>
+        <label>Mileage Range:</label><input type="number" id="minMileage" placeholder="Min"> - <input type="number" id="maxMileage" placeholder="Max"><br>
+        <button onclick="performSearch()">Search</button>
+        <div id="searchResults"></div>
+    </section>
+
+    <!-- Task 5: Geo-Fencing -->
+    <section id="geo">
+        <h2>Task 5: Geo-Fencing</h2>
+        <label>Your City:</label><input type="text" id="userCity" value="Delhi"><br>
+        <button onclick="filterListings()">Filter Listings by City</button>
+        <div id="geoResults"></div>
+    </section>
+
+    <!-- Task 6: Referral System -->
+    <section id="referral">
+        <h2>Task 6: Referral System</h2>
+        <p>Your Referral Code: <span id="referralCode">REF123</span> (Share with friends!)</p>
+        <label>Friend's Code:</label><input type="text" id="friendCode" placeholder="Enter friend's code"><br>
+        <button onclick="redeemReferral()">Redeem Referral</button>
+        <p>Wallet Points: <span id="walletPoints">0</span></p>
+        <button onclick="redeemPoints()">Redeem 100 Points for Discount</button>
+        <div id="referralResult"></div>
+    </section>
+
+    <script>
+        // Mock data for demos
+        const mockCars = [
+            { name: 'Toyota Corolla', fuel: 'petrol', mileage: 15, year: 2020, city: 'Delhi' },
+            { name: 'Honda Civic', fuel: 'diesel', mileage: 18, year: 2019, city: 'Mumbai' },
+            { name: 'Ford Mustang', fuel: 'petrol', mileage: 12, year: 2021, city: 'Delhi' }
+        ];
+
+        // Task 1: Maintenance Cost Estimator
+        function estimateMaintenance() {
+            const age = parseInt(document.getElementById('carAge').value);
+            const km = parseInt(document.getElementById('kmDriven').value);
+            const brand = document.getElementById('brand').value;
+            const brandCosts = { Toyota: { base: 200, mult: 1.0 }, Honda: { base: 180, mult: 0.9 }, Ford: { base: 250, mult: 1.2 } };
+            const data = brandCosts[brand] || { base: 200, mult: 1.0 };
+            let mult = 1.0;
+            if (age > 5) mult += 0.3;
+            if (km > 80000) mult += 0.5;
+            const cost = Math.round(data.base * data.mult * mult);
+            const tag = cost > 300 ? 'High Maintenance Expected' : 'Moderate';
+            const nextService = 100000 - (km % 100000);
+            const tire = km > 60000 ? 'Expected tire replacement soon' : 'Tires in good condition';
+            document.getElementById('maintenanceResult').innerHTML = `<p>Tag: ${tag}</p><p>Estimated Monthly Cost: $${cost}</p><p>Insights: Next service in ${nextService} km, ${tire}</p>`;
+        }
+
+        // Task 2: Push Notifications (Simulated)
+        function simulateNotification(msg) {
+            if (document.getElementById('enableNotifs').checked) {
+                alert(`Notification: ${msg}`);
+            }
+        }
+
+        // Task 3: Pricing Engine
+        function calculatePrice() {
+            const base = parseInt(document.getElementById('basePrice').value);
+            const region = document.getElementById('region').value;
+            const season = document.getElementById('season').value;
+            const type = document.getElementById('carType').value;
+            let mult = 1.0;
+            if (region === 'hilly' && season === 'monsoon' && type === 'suv') mult += 0.2;
+            if (region === 'metro' && type === 'hatchback') mult -= 0.1;
+            const price = Math.round(base * mult);
+            document.getElementById('pricingResult').innerHTML = `<p>Recommended Price: $${price}</p>`;
+        }
+
+        // Task 4: Search Functionality
+        function autoSuggest() {
+            const query = document.getElementById('searchQuery').value.toLowerCase();
+            const suggestions = mockCars.filter(car => car.name.toLowerCase().includes(query)).map(car => car.name);
+            document.getElementById('suggestions').innerHTML = suggestions.join(', ');
+        }
+        function performSearch() {
+            const query = document.getElementById('searchQuery').value.toLowerCase();
+            const fuel = document.getElementById('fuelFilter').value;
+            const minMil = parseInt(document.getElementById('minMileage').value) || 0;
+            const maxMil = parseInt(document.getElementById('maxMileage').value) || Infinity;
+            const results = mockCars.filter(car => 
+                car.name.toLowerCase().includes(query) &&
+                (!fuel || car.fuel === fuel) &&
+                car.mileage >= minMil && car.mileage <= maxMil
+            ).sort((a, b) => b.year - a.year); // Rank by year (newer first)
+            document.getElementById('searchResults').innerHTML = results.map(car => `<p>${car.name} (${car.year}, ${car.mileage} km/l)</p>`).join('');
+        }
+
+        // Task 5: Geo-Fencing
+        function filterListings() {
+            const city = document.getElementById('userCity').value.toLowerCase();
+            const results = mockCars.filter(car => car.city.toLowerCase() === city);
+            document.getElementById('geoResults').innerHTML = results.map(car => `<p>${car.name} in ${car.city}</p>`).join('');
+        }
+
+        // Task 6: Referral System
+        let points = parseInt(localStorage.getItem('walletPoints')) || 0;
+        document.getElementById('walletPoints').textContent = points;
+        function redeemReferral() {
+            const code = document.getElementById('friendCode').value;
+            if (code === 'REF123') {
+                points += 50; // Reward for referral
+                localStorage.setItem('walletPoints', points);
+                document.getElementById('walletPoints').textContent = points;
+                document.getElementById('referralResult').innerHTML = '<p>Referral redeemed! +50 points.</p>';
+            } else {
+                document.getElementById('referralResult').innerHTML = '<p>Invalid code.</p>';
+            }
+        }
+        function redeemPoints() {
+            if (points >= 100) {
+                points -= 100;
+                localStorage.setItem('walletPoints', points);
+                document.getElementById('walletPoints').textContent = points;
+                document.getElementById('referralResult').innerHTML = '<p>Discount applied! -100 points.</p>';
+            } else {
+                document.getElementById('referralResult').innerHTML = '<p>Not enough points.</p>';
+            }
+        }
+    </script>
+</body>
+</html>
